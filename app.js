@@ -23,7 +23,7 @@ function fotoModel(m) {
 }
 const kotakFoto = (m, rasio) => {
   const f = fotoModel(m);
-  return f ? `<img src="${esc(f)}" alt="${esc(m.nama)}" loading="lazy" style="display:block;width:100%;aspect-ratio:${rasio};object-fit:cover;background:#FFFFFF">`
+  return f ? `<img src="${esc(f)}" alt="${esc(m.nama)}" loading="lazy" onerror="this.style.visibility='hidden'" style="display:block;width:100%;aspect-ratio:${rasio};object-fit:cover;background:#FFFFFF">`
            : `<div style="width:100%;aspect-ratio:${rasio};background:#F7F3EA;display:flex;align-items:center;justify-content:center;color:#6B4A44;font-size:14px">${esc(m.kategori || '')}</div>`;
 };
 
@@ -43,7 +43,8 @@ async function ambilData() {
 /** Apakah unit kosong untuk rentang tanggal (termasuk jeda laundry) */
 function unitKosong(u, ambil, kembali) {
   if (!ambil || !kembali) return u.status === 'Tersedia';
-  return !(u.terpakai || []).some(([a, b]) => ambil <= tambahHari(b, JEDA_LAUNDRY) && a <= tambahHari(kembali, JEDA_LAUNDRY));
+  const pakai = (u.terpakai || []).filter(([a, b]) => ambil <= tambahHari(b, JEDA_LAUNDRY) && a <= tambahHari(kembali, JEDA_LAUNDRY)).length;
+  return pakai < (u.stok || 1);
 }
 
 /** Harga: hari pertama penuh, hari berikutnya sesuai tarif tambahan */
@@ -78,7 +79,7 @@ async function halamanBeranda() {
   if (sec && d.promo) {
     const p = d.promo, cek = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7F011F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M5 12l4 4 10-10"/></svg>';
     box.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:48px;align-items:center;background:#FFFFFF;border:1px solid rgba(127,1,31,0.12);border-radius:12px;padding:28px">
-      ${p.banner ? `<img src="${esc(p.banner)}" alt="${esc(p.judul)}" style="display:block;width:100%;aspect-ratio:16 / 9;object-fit:cover;border-radius:8px">` : ''}
+      ${p.banner ? `<img src="${esc(p.banner)}" alt="${esc(p.judul)}" onerror="this.remove()" style="display:block;width:100%;aspect-ratio:16 / 9;object-fit:cover;border-radius:8px">` : ''}
       <div><p style="margin:0;font-size:13px;font-weight:600;letter-spacing:2px;color:#7F011F">PROMO BULAN INI</p>
       <h2 style="margin:10px 0 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-weight:700;font-size:32px;line-height:1.2;color:#1E1412">${esc(p.judul)}</h2>
       <p style="margin:8px 0 0;font-size:14px;color:#6B4A44">Berlaku ${tglID(p.mulai)} – ${tglID(p.selesai)}</p>
