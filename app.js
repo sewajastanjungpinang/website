@@ -70,11 +70,21 @@ function unitKosong(u, ambil, kembali) {
 /** Harga: hari pertama penuh, hari berikutnya sesuai tarif tambahan */
 function hargaSewa(harga, hari, tarif) { return harga * (1 + (Math.max(1, hari) - 1) * (tarif ?? 0.5)); }
 
+/* ============ MENU HP ============ */
+function bukaMenu(paksa) {
+  const m = document.getElementById('menu-hp'), b = document.getElementById('tombol-menu'); if (!m || !b) return;
+  const buka = paksa === undefined ? m.hidden : paksa;
+  m.hidden = !buka; b.setAttribute('aria-expanded', String(buka)); b.setAttribute('aria-label', buka ? 'Tutup menu' : 'Buka menu');
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#menu-hp a')) bukaMenu(false); });
+addEventListener('resize', () => { if (innerWidth > 820) bukaMenu(false); });
+
 /* ============ BERANDA ============ */
 let posGeser = 0;
 function geser(arah) {
   const t = document.getElementById('best-track'); if (!t) return;
-  const n = t.children.length, per = innerWidth <= 560 ? 1 : innerWidth <= 820 ? 2 : 4, max = Math.max(0, n - per);
+  if (innerWidth <= 820) return; // di HP kartu digeser dengan jari
+  const n = t.children.length, per = 4, max = Math.max(0, n - per);
   posGeser = posGeser + arah < 0 ? max : posGeser + arah > max ? 0 : posGeser + arah;
   t.style.transform = `translateX(calc(${-posGeser} * (100% + 24px) / ${per}))`;
 }
