@@ -39,7 +39,7 @@ function fotoModel(m) {
 }
 const kotakFoto = (m, rasio) => {
   const f = fotoModel(m);
-  return f ? `<img src="${esc(f)}" alt="${esc(m.nama)}" loading="lazy" onerror="this.style.visibility='hidden'" style="display:block;width:100%;aspect-ratio:${rasio};object-fit:cover;background:#FDFAF3">`
+  return f ? `<img src="${esc(f)}" alt="${esc(m.nama)}" loading="lazy" onerror="this.style.visibility='hidden'" style="display:block;width:100%;aspect-ratio:${rasio};object-fit:cover;background:#FFFFFF">`
            : `<div style="width:100%;aspect-ratio:${rasio};background:#FFFFFF;display:flex;align-items:center;justify-content:center;color:#6B4A44;font-size:14px">${esc(m.kategori || '')}</div>`;
 };
 
@@ -129,8 +129,9 @@ async function halamanKatalog() {
   let d;
   try { d = await ambilData(); } catch (e) { app.innerHTML = '<p>Data belum bisa dimuat. Coba muat ulang halaman, atau hubungi kami lewat WhatsApp.</p>'; return; }
   const kats = [...new Set(d.model.map(m => m.kategori))];
-  const f = (lbl, html) => `<label style="display:grid;gap:6px;font-size:13px;font-weight:600;color:#6B4A44">${lbl}${html}</label>`;
-  const inp = 'height:44px;border:1px solid rgba(158,21,48,0.25);border-radius:6px;padding:0 12px;font:inherit;font-size:15px;color:#1E1412;background:#FDFAF3';
+  const f = (lbl, html) => `<label style="display:grid;gap:6px;min-width:0;font-size:13px;font-weight:600;color:#3E2A26">${lbl}${html}</label>`;
+  const inp = 'width:100%;box-sizing:border-box;min-width:0;height:46px;border:1px solid rgba(158,21,48,0.25);border-radius:6px;padding:0 12px;font:inherit;font-size:15px;color:#1E1412;background:#FFFFFF';
+  const seg = on => 'height:34px;padding:0 14px;border:0;font:inherit;font-size:13px;font-weight:600;cursor:pointer;' + (on ? 'background:#9E1530;color:#FFFFFF' : 'background:#FFFFFF;color:#3E2A26');
   const tab = on => 'height:40px;padding:0 14px;border-radius:6px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;' + (on ? 'background:#9E1530;color:#FFFFFF;border:1px solid #9E1530' : 'background:#FDFAF3;color:#9E1530;border:1px solid rgba(158,21,48,0.3)');
 
   function render() {
@@ -155,24 +156,24 @@ async function halamanKatalog() {
     });
 
     app.innerHTML = `
-    <section aria-label="Cari jas yang pas" style="background:#FDFAF3;border:1px solid rgba(158,21,48,0.12);border-radius:8px;padding:24px;margin-top:28px">
+    <section id="cari" aria-label="Cari jas yang pas" style="scroll-margin-top:16px;background:#FDFAF3;border:1px solid rgba(158,21,48,0.12);border-radius:8px;padding:28px;margin-top:28px">
       <div class="panel">
-        <div><h2 style="margin:0 0 14px;font-size:17px">1 · Tanggal sewa</h2>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${f('Ambil', `<input type="date" id="d1" value="${S.d1}" min="${iso(new Date())}" style="${inp}">`)}${f('Kembali', `<input type="date" id="d2" value="${S.d2}" min="${S.d1}" style="${inp}">`)}</div>
-          <p style="margin:10px 0 0;font-size:14px;color:#4A3631">${tanggalOk ? `${hari} hari · hari ke-2 dst. ${Math.round((d.pengaturan.tarifHariTambahan ?? .5) * 100)}% harga` : '<b style="color:#B3001B">Tanggal kembali harus setelah tanggal ambil.</b>'}</p></div>
-        <div><h2 style="margin:0 0 14px;font-size:17px">2 · Data tubuh <span style="font-weight:400;color:#6B4A44;font-size:14px">(opsional, untuk jas)</span></h2>
-          <div style="display:flex;gap:8px;margin-bottom:12px"><button type="button" data-mode="TB" style="${tab(S.mode === 'TB')}">Tinggi &amp; berat</button><button type="button" data-mode="LD" style="${tab(S.mode === 'LD')}">Lingkar dada (lebih akurat)</button></div>
-          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+        <div><div class="ph"><h2>1. Tanggal sewa</h2></div>
+          <div class="duo">${f('Ambil', `<input type="date" id="d1" value="${S.d1}" min="${iso(new Date())}" style="${inp}">`)}${f('Kembali', `<input type="date" id="d2" value="${S.d2}" min="${S.d1}" style="${inp}">`)}</div>
+          ${tanggalOk ? '' : '<p style="margin:10px 0 0;font-size:14px;font-weight:600;color:#B3001B">Tanggal kembali harus setelah tanggal ambil.</p>'}</div>
+        <div><div class="ph"><h2>2. Ukuran tubuh</h2>
+            <div class="seg" role="group" aria-label="Cara mengukur"><button type="button" data-mode="LD" style="${seg(S.mode === 'LD')}">Lingkar dada</button><button type="button" data-mode="TB" style="${seg(S.mode === 'TB')}">Tinggi &amp; berat</button></div></div>
+          <div class="duo">
             ${f('Potongan', `<select id="pot" style="${inp}"><option ${S.pot === 'Pria' ? 'selected' : ''}>Pria</option><option ${S.pot === 'Wanita' ? 'selected' : ''}>Wanita</option></select>`)}
-            ${S.mode === 'TB' ? f('Tinggi (cm)', `<input type="number" inputmode="numeric" id="tb" value="${S.tb}" placeholder="170" style="${inp}">`) + f('Berat (kg)', `<input type="number" inputmode="numeric" id="bb" value="${S.bb}" placeholder="65" style="${inp}">`)
-              : `<div style="grid-column:span 2">${f('Lingkar dada tubuh (cm)', `<input type="number" inputmode="numeric" id="ld" value="${S.ld}" placeholder="92" style="${inp}">`)}</div>`}
+            ${S.mode === 'TB' ? `<div class="duo">${f('Tinggi (cm)', `<input type="number" inputmode="numeric" id="tb" value="${S.tb}" placeholder="170" style="${inp}">`)}${f('Berat (kg)', `<input type="number" inputmode="numeric" id="bb" value="${S.bb}" placeholder="65" style="${inp}">`)}</div>`
+              : f('Lingkar dada (cm)', `<input type="number" inputmode="numeric" id="ld" value="${S.ld}" placeholder="92" style="${inp}">`)}
           </div></div>
       </div>
-      ${body ? `<div style="margin-top:18px;background:#FFFFFF;border-radius:6px;padding:14px 16px;line-height:1.6"><strong style="color:#9E1530">Perkiraan ukuranmu: ${ukuranDariLD(target, S.pot)}</strong> · target lingkar dada jas ±${target} cm (${basis}).<br>Ini hanya perkiraan. <strong>Wajib fitting di toko sebelum melakukan pembayaran.</strong></div>` : ''}
+      ${body ? `<div style="margin-top:24px;background:#F5EBD0;border-radius:6px;padding:14px 16px;font-size:14px;line-height:1.5;color:#3E2A26"><strong style="color:#9E1530">Perkiraan ukuranmu: ${ukuranDariLD(target, S.pot)}</strong> (lingkar dada jas ±${target} cm). Wajib fitting di toko sebelum pembayaran.</div>` : ''}
     </section>
     ${recs.length ? `<h2 style="margin:40px 0 16px;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:26px">Rekomendasi untukmu</h2>
       ${recs.map(({ m, us }) => `<div style="margin-bottom:28px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3 style="margin:0;font-size:19px">${esc(m.nama)} <span style="font-weight:400;color:#6B4A44;font-size:15px">· ${rp(m.harga)}/hari</span></h3><span style="font-size:14px;color:#4A3631">${us.filter(u => u.kosong).length} dari ${us.length} unit kosong di tanggalmu</span></div>
-        <div style="display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 2px 6px">${us.map((u, i) => `<div style="flex:0 0 200px;scroll-snap-align:start;background:#FDFAF3;border:1px solid ${i === 0 && u.kosong ? '#9E1530' : 'rgba(158,21,48,0.15)'};border-radius:6px;padding:10px;${u.kosong ? '' : 'opacity:.5'}">
+        <div style="display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 2px 6px">${us.map((u, i) => `<div style="flex:0 0 200px;scroll-snap-align:start;background:#FFFFFF;border:1px solid ${i === 0 && u.kosong ? '#9E1530' : 'rgba(158,21,48,0.15)'};border-radius:6px;padding:10px;${u.kosong ? '' : 'opacity:.5'}">
           <div style="position:relative">${kotakFoto(m, '1 / 1')}${i === 0 && u.kosong && u.jarak <= 3 ? '<span style="position:absolute;top:8px;left:8px;background:#9E1530;color:#FFFFFF;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px">PALING PAS</span>' : ''}</div>
           <div style="display:flex;justify-content:space-between;margin-top:10px"><strong style="font-size:17px">#${esc(u.kode)}</strong><span style="font-weight:600">${esc(u.ukuran)}</span></div>
           <p style="margin:4px 0 8px;font-size:13px;color:#4A3631">LD jas ${u.ld} cm · ${u.fit}${hargaUnit(0, u.ukuran) ? ' · +' + rp(TAMBAHAN_XL) : ''}</p>
@@ -180,7 +181,7 @@ async function halamanKatalog() {
         </div>`).join('')}</div></div>`).join('')}` : ''}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:40px 0 16px"><h2 style="margin:0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:26px">Semua koleksi</h2>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-kat="" style="${tab(!S.kat)}">Semua</button>${kats.map(k => `<button type="button" data-kat="${esc(k)}" style="${tab(S.kat === k)}">${esc(k)}</button>`).join('')}</div></div>
-    <div class="grid">${daftar.map(({ m, total, kosong }) => `<a href="detail.html?m=${encodeURIComponent(m.nama)}&d1=${S.d1}&d2=${S.d2}" style="display:block;background:#FDFAF3;border:1px solid rgba(158,21,48,0.12);border-radius:0;overflow:hidden;color:inherit;text-decoration:none">
+    <div class="grid">${daftar.map(({ m, total, kosong }) => `<a href="detail.html?m=${encodeURIComponent(m.nama)}&d1=${S.d1}&d2=${S.d2}" style="display:block;background:#FFFFFF;border:1px solid rgba(158,21,48,0.12);border-radius:0;overflow:hidden;color:inherit;text-decoration:none">
       ${kotakFoto(m, '4 / 5')}<div style="padding:16px"><span style="font-size:11px;font-weight:600;letter-spacing:1.5px;color:#6B4A44">${esc((m.kategori || '').toUpperCase())} · ${esc((m.potongan || '').toUpperCase())}</span>
       <h3 style="margin:6px 0 0;font-size:17px">${esc(m.nama)}</h3><p style="margin:6px 0 0;font-size:14px;color:#4A3631"><strong style="color:#9E1530">${rp(m.harga)}</strong> / hari · ${kosong}/${total} unit kosong</p></div></a>`).join('')}</div>`;
 
@@ -190,6 +191,7 @@ async function halamanKatalog() {
     app.querySelectorAll('[data-kat]').forEach(b => b.onclick = () => { S.kat = b.dataset.kat; render(); });
   }
   render();
+  if (location.hash === '#cari') { const c = document.getElementById('cari'); if (c) c.scrollIntoView(); }
 }
 
 /* ============ DETAIL ============ */
@@ -203,7 +205,7 @@ async function halamanDetail() {
   const m = d.model.find(x => x.nama === q.get('m'));
   if (!m) { app.innerHTML = '<p>Produk tidak ditemukan. <a href="katalog.html">Kembali ke katalog</a></p>'; return; }
   document.title = m.nama + ' — Sewa Jas Tanjungpinang';
-  const inp = 'height:44px;border:1px solid rgba(158,21,48,0.25);border-radius:6px;padding:0 12px;font:inherit;font-size:15px;background:#FDFAF3';
+  const inp = 'width:100%;box-sizing:border-box;min-width:0;height:48px;border:1px solid #E6DED3;border-radius:6px;padding:0 12px;font:inherit;font-size:15px;color:#1E1412;background:#FFFFFF';
   const lain = d.model.filter(x => x.nama !== m.nama && x.kategori !== m.kategori).slice(0, 3);
 
   function render() {
@@ -215,26 +217,26 @@ async function halamanDetail() {
     const total = hargaSewa(hrg, hari, d.pengaturan.tarifHariTambahan);
     const pesan = `Halo MinJas, saya mau booking ${m.nama}${S.uk ? ' ukuran ' + S.uk : ''}${pilih[0] ? ' (kode #' + pilih[0].kode + ')' : ''} untuk ${tglID(S.d1)} – ${tglID(S.d2)}. Kapan saya bisa fitting?`;
     app.innerHTML = `<div class="two">
-      <div style="border-radius:0;overflow:hidden;border:1px solid rgba(158,21,48,0.12)">${kotakFoto(m, '4 / 5')}</div>
-      <div><span style="font-size:12px;font-weight:600;letter-spacing:2px;color:#9E1530">${esc((m.kategori || '').toUpperCase())} · ${esc((m.potongan || '').toUpperCase())}</span>
-        <h1 style="margin:8px 0 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:40px;line-height:1.15">${esc(m.nama)}</h1>
-        ${m.deskripsi ? `<p style="margin:12px 0 0;color:#4A3631;line-height:1.6">${esc(m.deskripsi)}</p>` : ''}
-        <p style="margin:16px 0 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:30px;font-weight:700;color:#9E1530">${rp(m.harga)} <span style="font-size:16px;font-weight:500;color:#6B4A44">/ hari</span></p>
-        <h2 style="margin:28px 0 10px;font-size:17px">Tanggal sewa</h2>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><input type="date" id="d1" value="${S.d1}" min="${iso(new Date())}" style="${inp}"><input type="date" id="d2" value="${S.d2}" min="${S.d1}" style="${inp}"></div>
-        <h2 style="margin:24px 0 10px;font-size:17px">Pilih ukuran</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">${uks.map(z => { const ada = us.some(u => u.ukuran === z && u.kosong);
-          return `<button type="button" data-uk="${esc(z)}" ${ada ? '' : 'disabled'} style="min-width:56px;height:44px;padding:0 12px;border-radius:6px;font:inherit;font-weight:600;cursor:${ada ? 'pointer' : 'not-allowed'};${S.uk === z ? 'background:#9E1530;color:#FFFFFF;border:1px solid #9E1530' : 'background:#FDFAF3;color:#1E1412;border:1px solid rgba(158,21,48,0.25)'};${ada ? '' : 'opacity:.4;text-decoration:line-through'}">${esc(z)}</button>`; }).join('')}</div>
-        <p style="margin:10px 0 0;font-size:14px;color:#4A3631">${ok ? `${pilih.length} unit kosong di tanggal ini` : '<b style="color:#B3001B">Tanggal kembali harus setelah tanggal ambil.</b>'} · Ragu ukuran? <a href="katalog.html">Cek rekomendasi ukuran</a></p>
-        <div style="margin-top:22px;background:#FDFAF3;border:1px solid rgba(158,21,48,0.12);border-radius:6px;padding:16px 18px;display:grid;gap:8px">
-          <div style="display:flex;justify-content:space-between"><span>Hari pertama${hrg > m.harga ? ' (termasuk +' + rp(TAMBAHAN_XL) + ' ukuran besar)' : ''}</span><span>${rp(hrg)}</span></div>
-          ${hari > 1 ? `<div style="display:flex;justify-content:space-between"><span>${hari - 1} hari tambahan × ${rp(hrg * (d.pengaturan.tarifHariTambahan ?? .5))}</span><span>${rp(total - hrg)}</span></div>` : ''}
-          <div style="display:flex;justify-content:space-between;border-top:1px solid rgba(158,21,48,0.12);padding-top:10px;font-weight:700;font-size:18px"><span>Perkiraan total</span><span style="color:#9E1530">${rp(total)}</span></div></div>
-        <a href="${waLink(pesan)}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:16px;background:#9E1530;color:#FFFFFF;padding:16px;border-radius:6px;font-weight:600;text-decoration:none;${pilih.length ? '' : 'pointer-events:none;opacity:.5'}">Booking via WhatsApp</a>
-        <p style="margin:12px 0 0;font-size:14px;color:#4A3631;line-height:1.6">Wajib fitting di toko sebelum pembayaran. DP minimal 50%, sisa dibayar saat pengambilan. Ukuran XL ke atas +${rp(TAMBAHAN_XL)}/hari.${d.pengaturan.minimalDiskon ? ` Diskon ${Math.round(d.pengaturan.diskonOtomatis * 100)}% untuk total sewa ≥ ${rp(d.pengaturan.minimalDiskon)}.` : ''}</p>
+      <div style="border-radius:0;overflow:hidden;border:1px solid #E6DED3">${kotakFoto(m, '4 / 5')}</div>
+      <div><span style="font-size:12px;font-weight:600;letter-spacing:2px;color:#9E1530">${esc((m.kategori || '').toUpperCase())}</span>
+        <h1 style="margin:10px 0 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-weight:700;font-size:38px;line-height:1.15;letter-spacing:-0.3px;color:#1E1412">${esc(m.nama)}</h1>
+        <p style="margin:12px 0 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:26px;font-weight:700;color:#9E1530">${rp(m.harga)} <span style="font-family:Inter,Arial,sans-serif;font-size:15px;font-weight:500;color:#6B4A44">/ hari</span></p>
+        <div style="margin-top:28px;padding-top:28px;border-top:1px solid #E6DED3"><h2 style="margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:2px;color:#1E1412">TANGGAL SEWA</h2>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><input type="date" id="d1" aria-label="Tanggal ambil" value="${S.d1}" min="${iso(new Date())}" style="${inp}"><input type="date" id="d2" aria-label="Tanggal kembali" value="${S.d2}" min="${S.d1}" style="${inp}"></div>
+          ${ok ? '' : '<p style="margin:10px 0 0;font-size:14px;font-weight:600;color:#B3001B">Tanggal kembali harus setelah tanggal ambil.</p>'}</div>
+        <div style="margin-top:28px;padding-top:28px;border-top:1px solid #E6DED3"><h2 style="margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:2px;color:#1E1412">UKURAN</h2>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">${uks.map(z => { const ada = us.some(u => u.ukuran === z && u.kosong);
+            return `<button type="button" data-uk="${esc(z)}" ${ada ? '' : 'disabled'} style="min-width:60px;height:48px;padding:0 12px;border-radius:6px;font:inherit;font-weight:600;cursor:${ada ? 'pointer' : 'not-allowed'};${S.uk === z ? 'background:#9E1530;color:#FFFFFF;border:1px solid #9E1530' : 'background:#FFFFFF;color:#1E1412;border:1px solid #E6DED3'};${ada ? '' : 'opacity:.4;text-decoration:line-through'}">${esc(z)}</button>`; }).join('')}</div>
+          <p style="margin:12px 0 0;font-size:14px;color:#6B4A44">Ragu ukuran? <a href="katalog.html#cari" style="font-weight:500">Cek rekomendasi ukuran</a></p></div>
+        <div style="margin-top:28px;padding-top:28px;border-top:1px solid #E6DED3;display:grid;gap:10px">
+          <div style="display:flex;justify-content:space-between;gap:12px;font-size:15px;color:#4A3631"><span>Hari pertama${hrg > m.harga ? ' (ukuran besar)' : ''}</span><span>${rp(hrg)}</span></div>
+          ${hari > 1 ? `<div style="display:flex;justify-content:space-between;gap:12px;font-size:15px;color:#4A3631"><span>${hari - 1} hari tambahan (${Math.round((d.pengaturan.tarifHariTambahan ?? .5) * 100)}%)</span><span>${rp(total - hrg)}</span></div>` : ''}
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;padding-top:16px;border-top:1px solid #E6DED3"><span style="font-weight:600">Total</span><span style="font-family:'Plus Jakarta Sans',Arial,sans-serif;font-weight:700;font-size:22px;color:#9E1530">${rp(total)}</span></div></div>
+        <a href="${waLink(pesan)}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;height:54px;margin-top:24px;background:#9E1530;color:#FFFFFF;border-radius:6px;font-weight:600;font-size:16px;text-decoration:none;${pilih.length ? '' : 'pointer-events:none;opacity:.5'}">${pilih.length ? `Booking${S.uk ? ' ukuran ' + esc(S.uk) : ''} via WhatsApp` : 'Tidak ada unit kosong di tanggal ini'}</a>
+        <p style="margin:12px 0 0;font-size:13px;color:#6B4A44;text-align:center">Wajib fitting di toko sebelum pembayaran</p>
       </div></div>
       ${lain.length ? `<h2 style="margin:56px 0 18px;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:26px">Lengkapi jadi satu set</h2>
-      <div class="g3">${lain.map(x => `<a href="detail.html?m=${encodeURIComponent(x.nama)}&d1=${S.d1}&d2=${S.d2}" style="display:flex;gap:14px;align-items:center;background:#FDFAF3;border:1px solid rgba(158,21,48,0.12);border-radius:6px;padding:12px;color:inherit;text-decoration:none"><div style="width:72px;flex:none;border-radius:0;overflow:hidden">${kotakFoto(x, '1 / 1')}</div><div><strong style="display:block">${esc(x.nama)}</strong><span style="font-size:14px;color:#4A3631">${rp(x.harga)} / hari</span></div></a>`).join('')}</div>` : ''}`;
+      <div class="g3">${lain.map(x => `<a href="detail.html?m=${encodeURIComponent(x.nama)}&d1=${S.d1}&d2=${S.d2}" style="display:flex;gap:14px;align-items:center;background:#FFFFFF;border:1px solid #E6DED3;border-radius:6px;padding:12px;color:inherit;text-decoration:none"><div style="width:72px;flex:none;border-radius:0;overflow:hidden">${kotakFoto(x, '1 / 1')}</div><div><strong style="display:block">${esc(x.nama)}</strong><span style="font-size:14px;color:#4A3631">${rp(x.harga)} / hari</span></div></a>`).join('')}</div>` : ''}`;
     const on = (id, k) => { const e = document.getElementById(id); e.onchange = () => { S[k] = e.value; if (k === 'd1' && S.d2 <= S.d1) S.d2 = tambahHari(S.d1, 1); render(); }; };
     on('d1', 'd1'); on('d2', 'd2');
     app.querySelectorAll('[data-uk]').forEach(b => b.onclick = () => { S.uk = S.uk === b.dataset.uk ? '' : b.dataset.uk; render(); });
