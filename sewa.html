@@ -45,6 +45,8 @@ header img{height:48px;display:block}
 header{padding:16px 20px}
 header img{height:40px}
 main{max-width:480px;margin:0 auto;padding:20px 18px 40px;display:grid;gap:18px}
+input[type=date].in{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block;text-align:left;line-height:52px}
+input[type=date].in::-webkit-date-and-time-value{text-align:left}
 </style>
 </head>
 <body>
@@ -105,10 +107,8 @@ function render(){
   $('#app').innerHTML=`
   <label class="lbl">Nama lengkap<input class="in" id="nama" value="${esc(F.nama)}" placeholder="Nama sesuai KTP" autocomplete="name"></label>
   <label class="lbl">No. WhatsApp<input class="in" id="wa" value="${esc(F.wa)}" inputmode="tel" placeholder="08xx xxxx xxxx"></label>
-  <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end">
-    <label class="lbl">Tanggal ambil<input class="in" type="date" id="ambil" value="${F.ambil}" min="${D.hariIni}"></label>
-    <div class="lbl">Lama sewa<div class="qty"><button class="step" onclick="F.hari=Math.max(1,F.hari-1);render()">−</button><b style="min-width:64px">${F.hari} hari</b><button class="step" onclick="F.hari=Math.min(14,F.hari+1);render()">+</button></div></div>
-  </div>
+  <label class="lbl">Tanggal ambil<input class="in" type="date" id="ambil" value="${F.ambil}" min="${D.hariIni}"></label>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="lbl">Lama sewa</span><div class="qty"><button class="step" onclick="F.hari=Math.max(1,F.hari-1);render()">−</button><b style="min-width:72px;text-align:center">${F.hari} hari</b><button class="step" onclick="F.hari=Math.min(14,F.hari+1);render()">+</button></div></div>
   <div style="display:grid;gap:10px"><span class="lbl">Barang</span>
     <div class="grid3">${D.tombol.map(t=>`<button class="tile" onclick="ubah('${t.id}',1)">${esc(t.n)}</button>`).join('')}</div>
     ${h.items.map(x=>`<div class="line"><b>${esc(x.t.n)}</b><div class="qty"><button class="step" onclick="ubah('${x.t.id}',-1)">−</button><b>${x.q}</b><button class="step" onclick="ubah('${x.t.id}',1)">+</button></div></div>`).join('')}
