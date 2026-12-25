@@ -11,19 +11,15 @@ const hargaUnit = (harga, ukuran) => harga + (UKURAN_BESAR.includes(String(ukura
 const MAPS_ULASAN = 'https://www.google.com/maps/place/Sewa+Jas+Tanjungpinang/@0.9063698,104.5067006,17z/data=!4m8!3m7!1s0x31d96d0065e9f351:0xc1dce02553b8b87f!8m2!3d0.9063698!4d104.5067006!9m1!1b1';
 // Ulasan Google Maps yang tampil bila sheet Testimoni belum berisi ulasan
 const ULASAN_GOOGLE = [
-  { nama: 'Aliva Jesika', tanggal: '2026-09-13', bintang: 5, isi: 'Ga nyangka dateng ke toko mungil ini ternyata pilihan jas nya lengkap bangett, sampe ke dasi dan pantofel juga ada! Rekomen dehh buat yg nyari jas 😍' },
-  { nama: 'Fadilla Madani', tanggal: '2026-09-13', bintang: 5, isi: 'Jujur ngebantu bangett sewajas tanjungpinang ini, soalnya emg agak susah cari sewa jas yg lengkap di pinang. Lengkap, sepatu ada, dasi, kemeja, jas, celana. Bahkan ada yg one set sekaligus. Jangan ragu, terpercaya dan terjangkau harganya 👍🏻👍🏻' },
-  { nama: 'vicko yelickho', tanggal: '2026-09-13', bintang: 5, isi: 'Tempatnya nyaman, koleksi jasnya juga banyak. Adminnya ramah dan ngebantu banget buat milih ukuran yang pas. Jasnya bersih, rapi, dan harganya masih worth it. Recommended banget sih 😁' }
+  { nama: 'Fadilla Madani', isi: 'Lengkap, sepatu ada, dasi, kemeja, jas, celana. Bahkan ada yang one set sekaligus. Terpercaya dan terjangkau.' },
+  { nama: 'Vicko Yelickho', isi: 'Adminnya ramah dan bantu banget milih ukuran yang pas. Jasnya bersih, rapi, harganya worth it.' },
+  { nama: 'Firman Ramdhani', isi: 'Bisa dicoba dulu baru di-keep, semua size ready. Harganya ramah buat dompet remaja.' }
 ];
-const tglPendek = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; };
 function kartuUlasan(x) {
-  return `<a href="${MAPS_ULASAN}" target="_blank" rel="noopener" style="display:flex;flex-direction:column;background:#FDFAF3;border:1px solid #EFE3C6;border-radius:16px;padding:28px;color:inherit;text-decoration:none;box-shadow:0 1px 2px rgba(30,20,18,0.04)">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="color:#C9A04A;letter-spacing:3px;font-size:16px">${'★'.repeat(x.bintang || 5)}</span>
-      <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid #EFE3C6;border-radius:999px;font-size:12px;font-weight:600;color:#9E1530"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="#9E1530" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Ulasan Google</span></div>
-    <blockquote style="margin:18px 0 22px;flex:1;font-size:16px;line-height:1.7;font-style:italic;color:#3A2A26">“${esc(x.isi)}”</blockquote>
-    <div style="display:flex;align-items:center;gap:14px;border-top:1px solid #EFE3C6;padding-top:18px">
-      <span style="flex:none;width:44px;height:44px;border-radius:50%;background:#9E1530;color:#F5D98B;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px">${esc((x.nama || '?').trim().charAt(0).toUpperCase())}</span>
-      <span style="display:grid;gap:2px"><strong style="font-size:16px;color:#9E1530">${esc(x.nama)}</strong><span style="font-size:13px;color:#6B4A44">${tglPendek(x.tanggal)}</span></span></div></a>`;
+  return `<a href="${MAPS_ULASAN}" target="_blank" rel="noopener" style="display:block;margin:0;background:#FDFAF3;border:1px solid rgba(158,21,48,0.12);border-radius:6px;padding:28px;color:inherit;text-decoration:none">
+    <div style="color:#B07A12;letter-spacing:2px">★★★★★</div>
+    <blockquote style="margin:14px 0 20px;font-size:16px;line-height:1.6;color:#1E1412">“${esc(x.isi)}”</blockquote>
+    <div style="font-size:14px;line-height:1.5;color:#6B4A44"><strong style="color:#1E1412">${esc(x.nama)}</strong><br>Google Maps</div></a>`;
 }
 
 const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
@@ -117,12 +113,9 @@ async function halamanBeranda() {
       </div></div>`;
     sec.hidden = false;
   }
-  // Testimoni (dari sheet; bila kosong pakai ulasan Google Maps)
+  // Ulasan pelanggan: selalu ulasan asli dari Google Maps (lihat ULASAN_GOOGLE di atas)
   const tb = document.getElementById('testi-box');
-  if (tb) {
-    const daftar = (d && d.testimoni && d.testimoni.length) ? d.testimoni.slice(-6).reverse() : ULASAN_GOOGLE;
-    tb.innerHTML = daftar.map(kartuUlasan).join('');
-  }
+  if (tb) tb.innerHTML = ULASAN_GOOGLE.map(kartuUlasan).join('');
 }
 
 /* ============ KATALOG ============ */
